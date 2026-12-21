@@ -419,7 +419,7 @@ async function signLease(leaseId) {
       status: 'paid'
     })
     if (error) { alert('Payment failed: ' + error.message); return }
-    alert('Payment recorded!')
+    alert('Demo payment recorded. No real money was transferred — live M-Pesa payments are coming soon.')
     loadPayments()
   }
   const [trustScore, setTrustScore] = useState(0)
@@ -775,6 +775,9 @@ async function signLease(leaseId) {
             {profile.role === 'tenant' && dashSection === 'lease' && (
               <div>
                 <h2 style={{ fontSize: '24px', margin: '0 0 16px', color: '#10233D' }}>My lease</h2>
+                             <div style={{ background: '#FEF3C7', border: '1px solid #FDE68A', color: '#92400E', borderRadius: '10px', padding: '12px 14px', fontSize: '13px', marginBottom: '16px' }}>
+               ⚠ Demo mode: the “Pay rent” button records a demo payment only — no real money is transferred yet.
+             </div>
                 {myLeases.length === 0 ? (
                   <div style={{ color: '#66758A' }}>No active lease yet.</div>
                 ) : (
@@ -784,7 +787,7 @@ async function signLease(leaseId) {
                       <div style={{ color: '#66758A', fontSize: '14px', margin: '4px 0' }}>{l.properties ? l.properties.county : ''} · KSh {l.rent ? l.rent.toLocaleString() : '—'}/month</div>
                       <div style={{ color: '#66758A', fontSize: '13px' }}>Start date: {l.start_date}</div>
                       <div style={{ marginTop: '10px' }}>
-                        <button onClick={() => recordPayment(l.id, l.rent)} style={{ padding: '9px 16px', borderRadius: '10px', border: 'none', background: '#0F8F83', color: '#fff', fontWeight: 700, fontSize: '14px', cursor: 'pointer' }}>Pay rent (KSh {l.rent ? l.rent.toLocaleString() : '—'})</button>
+                        <button onClick={() => recordPayment(l.id, l.rent)} style={{ padding: '9px 16px', borderRadius: '10px', border: 'none', background: '#0F8F83', color: '#fff', fontWeight: 700, fontSize: '14px', cursor: 'pointer' }}>Pay rent — demo only (KSh {l.rent ? l.rent.toLocaleString() : '—'})</button>
                       </div>
                       <div style={{ marginTop: '10px', fontSize: '13px', color: '#66758A' }}>
                         Payments made: {myPayments.filter((pay) => pay.lease_id === l.id).length} · Total paid: KSh {myPayments.filter((pay) => pay.lease_id === l.id).reduce((sum, pay) => sum + (pay.amount || 0), 0).toLocaleString()}
@@ -822,6 +825,9 @@ async function signLease(leaseId) {
             {profile.role === 'tenant' && dashSection === 'payments' && (
               <div>
                 <h2 style={{ fontSize: '24px', margin: '0 0 16px', color: '#10233D' }}>Payments</h2>
+                             <div style={{ background: '#FEF3C7', border: '1px solid #FDE68A', color: '#92400E', borderRadius: '10px', padding: '12px 14px', fontSize: '13px', marginBottom: '16px' }}>
+               ⚠ Demo mode: payments are recorded for demonstration only. No real money moves yet. Live M-Pesa payments are coming soon.
+             </div>
                 {myPayments.length === 0 ? (
                   <div style={{ color: '#66758A' }}>No payments made yet.</div>
                 ) : (
