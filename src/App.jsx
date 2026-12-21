@@ -1170,14 +1170,8 @@ async function signLease(leaseId) {
                       <input value={newPhone} onChange={(e) => setNewPhone(e.target.value)} placeholder="+2547XXXXXXXX"
                         style={{ width: '100%', padding: '11px 12px', border: '1px solid #DCE4EC', borderRadius: '10px', marginTop: '6px' }} />
                     </div>
-                    <div style={{ marginBottom: '14px' }}>
-                      <label style={{ fontSize: '11px', letterSpacing: '0.06em', textTransform: 'uppercase', color: '#718096', fontWeight: 900 }}>I am a</label>
-                      <select value={newRole} onChange={(e) => setNewRole(e.target.value)}
-                        style={{ width: '100%', padding: '11px 12px', border: '1px solid #DCE4EC', borderRadius: '10px', marginTop: '6px' }}>
-                        <option value="tenant">Tenant</option>
-                        <option value="landlord">Landlord</option>
-                        <option value="manager">Property Manager</option>
-                      </select>
+                                     <div style={{ fontSize: '12px', color: '#66758A', marginBottom: '14px' }}>
+                      You're signing up as a tenant. Want to list properties? You can request landlord access after signing in.
                     </div>
                   </>
                 )}
