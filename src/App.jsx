@@ -1098,12 +1098,12 @@ async function signLease(leaseId) {
                 display: 'inline-flex', alignItems: 'center', gap: '8px',
                 background: '#fff', border: '1px solid #BDEEE7', color: '#0F8F83',
                 borderRadius: '999px', padding: '6px 12px', fontSize: '12px', fontWeight: 800
-              }}>✓ Verified listings · fraud-checked · Kenya-wide</span>
+              }}>✓ Fraud-risk scored · Kenya-wide</span>
               <h1 style={{ fontSize: 'clamp(26px, 3vw, 36px)', lineHeight: 1.1, margin: '12px 0 8px', color: '#10233D' }}>
                 Rent a home you can <span style={{ color: '#0F8F83' }}>actually trust.</span>
               </h1>
               <p style={{ fontSize: '15px', lineHeight: 1.55, color: '#55657A', maxWidth: '620px', margin: 0 }}>
-                Every listing is fraud-checked before you pick up the phone. Search verified rentals across all 47 counties.
+                Every listing gets an automated fraud-risk score from signals like ownership status, price, and location — so you can judge for yourself before you pick up the phone.
               </p>
             </div>
           </header>
@@ -1112,9 +1112,9 @@ async function signLease(leaseId) {
           {!(showLogin && !user) && (
                    <div style={{ maxWidth: '1240px', margin: '0 auto', padding: '32px 20px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '12px' }}>
             <div>
-              <h2 style={{ fontSize: '32px', margin: '0 0 6px', color: '#10233D', letterSpacing: '-0.02em' }}>Verified rentals</h2>
+              <h2 style={{ fontSize: '32px', margin: '0 0 6px', color: '#10233D', letterSpacing: '-0.02em' }}>Browse rentals</h2>
               <p style={{ color: '#66758A', margin: 0 }}>
-                {properties.length} listing{properties.length !== 1 ? 's' : ''} · every one fraud-checked before it appears here.
+                              {properties.length} listing{properties.length !== 1 ? 's' : ''} · each with an automated fraud-risk score
               </p>
             </div>
             <div style={{ display: 'flex', gap: '6px', background: '#EEF2F6', padding: '5px', borderRadius: '12px' }}>
@@ -1301,7 +1301,7 @@ async function signLease(leaseId) {
                         fontSize: '10px', fontWeight: 900, padding: '4px 9px', borderRadius: '999px',
                         background: p.ownership_verified ? '#DCFCE7' : '#EEF2F6',
                         color: p.ownership_verified ? '#166534' : '#475569'
-                      }}>{p.ownership_verified ? '✓ Verified' : 'Unverified'}</span>
+                      }}>{p.ownership_verified ? '✓ Docs on file' : 'No docs'}</span>
                     </div>
                   </div>
                   <div style={{ padding: '14px' }}>
