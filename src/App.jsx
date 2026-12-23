@@ -409,17 +409,38 @@ async function signLease(leaseId) {
     setMyPayments(data)
   }
 
-  async function recordPayment(leaseId, amount) {
+    const [payingLease, setPayingLease] = useState(null)
+  const [payPhone, setPayPhone] = useState('')
+  const [payStatus, setPayStatus] = useState('')
+
+  async function startMpesaPayment(leaseId, amount) {
     if (!profile) { alert('Please sign in first.'); return }
-    const { error } = await supabase.from('payments').insert({
-      lease_id: leaseId,
-      tenant_id: profile.id,
-      amount: amount,
-      kind: 'rent',
-      status: 'paid'
+    if (!payPhone) { alert('Enter your M-Pesa phone number (e.g. 0712345678).'); return }
+    setPayStatus('Sending payment request to your phone...')
+
+    const { data, error } = await supabase.functions.invoke('mpesa-stk-push', {
+      body: { phone: payPhone, amount: amount, lease_id: leaseId, tenant_id: profile.id }
     })
-    if (error) { alert('Payment failed: ' + error.message); return }
-    alert('Demo payment recorded. No real money was transferred — live M-Pesa payments are coming soon.')
+    if (error || !data || data.ResponseCode !== '0') {
+      setPayStatus('Could not start payment. Please try again.')
+      return
+    }
+
+    const checkoutId = data.CheckoutRequestID
+    setPayStatus('Check your phone and enter your M-Pesa PIN. Confirming...')
+
+    // Give the user time to enter PIN, then check status
+    await new Promise((r) => setTimeout(r, 12000))
+
+    const { data: statusData } = await supabase.functions.invoke('mpesa-status', {
+      body: { checkout_id: checkoutId }
+    })
+    if (statusData && statusData.status === 'paid') {
+      setPayStatus('Payment received. Thank you!')
+    } else {
+      setPayStatus('Payment not completed yet. If you paid, it will update shortly.')
+    }
+    setPayingLease(null)
     loadPayments()
   }
   const [trustScore, setTrustScore] = useState(0)
@@ -775,9 +796,9 @@ async function signLease(leaseId) {
             {profile.role === 'tenant' && dashSection === 'lease' && (
               <div>
                 <h2 style={{ fontSize: '24px', margin: '0 0 16px', color: '#10233D' }}>My lease</h2>
-                             <div style={{ background: '#FEF3C7', border: '1px solid #FDE68A', color: '#92400E', borderRadius: '10px', padding: '12px 14px', fontSize: '13px', marginBottom: '16px' }}>
-               ⚠ Demo mode: the “Pay rent” button records a demo payment only — no real money is transferred yet.
-             </div>
+                                            <div style={{ background: '#FEF3C7', border: '1px solid #FDE68A', color: '#92400E', borderRadius: '10px', padding: '12px 14px', fontSize: '13px', marginBottom: '16px' }}>
+                  ⚠ M-Pesa payments run in Safaricom sandbox (test mode). Real money moves only after go-live with a registered Paybill.
+                </div>
                 {myLeases.length === 0 ? (
                   <div style={{ color: '#66758A' }}>No active lease yet.</div>
                 ) : (
@@ -786,8 +807,20 @@ async function signLease(leaseId) {
                       <div style={{ fontWeight: 800, fontSize: '16px' }}>{l.properties ? l.properties.title : 'Property'}</div>
                       <div style={{ color: '#66758A', fontSize: '14px', margin: '4px 0' }}>{l.properties ? l.properties.county : ''} · KSh {l.rent ? l.rent.toLocaleString() : '—'}/month</div>
                       <div style={{ color: '#66758A', fontSize: '13px' }}>Start date: {l.start_date}</div>
-                      <div style={{ marginTop: '10px' }}>
-                        <button onClick={() => recordPayment(l.id, l.rent)} style={{ padding: '9px 16px', borderRadius: '10px', border: 'none', background: '#0F8F83', color: '#fff', fontWeight: 700, fontSize: '14px', cursor: 'pointer' }}>Pay rent — demo only (KSh {l.rent ? l.rent.toLocaleString() : '—'})</button>
+                                           <div style={{ marginTop: '10px' }}>
+                        {payingLease === l.id ? (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxWidth: '320px' }}>
+                            <input value={payPhone} onChange={(e) => setPayPhone(e.target.value)} placeholder="M-Pesa phone e.g. 0712345678"
+                              style={{ padding: '10px', borderRadius: '8px', border: '1px solid #DCE4EC', fontSize: '14px' }} />
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                              <button onClick={() => startMpesaPayment(l.id, l.rent)} style={{ padding: '9px 16px', borderRadius: '10px', border: 'none', background: '#0F8F83', color: '#fff', fontWeight: 700, fontSize: '14px', cursor: 'pointer' }}>Send M-Pesa request</button>
+                              <button onClick={() => { setPayingLease(null); setPayStatus('') }} style={{ padding: '9px 16px', borderRadius: '10px', border: '1px solid #DCE4EC', background: '#fff', fontWeight: 700, fontSize: '14px', cursor: 'pointer' }}>Cancel</button>
+                            </div>
+                            {payStatus && <div style={{ fontSize: '13px', color: '#0F8F83', fontWeight: 600 }}>{payStatus}</div>}
+                          </div>
+                        ) : (
+                          <button onClick={() => { setPayingLease(l.id); setPayStatus('') }} style={{ padding: '9px 16px', borderRadius: '10px', border: 'none', background: '#0F8F83', color: '#fff', fontWeight: 700, fontSize: '14px', cursor: 'pointer' }}>Pay rent by M-Pesa (KSh {l.rent ? l.rent.toLocaleString() : '—'})</button>
+                        )}
                       </div>
                       <div style={{ marginTop: '10px', fontSize: '13px', color: '#66758A' }}>
                         Payments made: {myPayments.filter((pay) => pay.lease_id === l.id).length} · Total paid: KSh {myPayments.filter((pay) => pay.lease_id === l.id).reduce((sum, pay) => sum + (pay.amount || 0), 0).toLocaleString()}
@@ -825,9 +858,9 @@ async function signLease(leaseId) {
             {profile.role === 'tenant' && dashSection === 'payments' && (
               <div>
                 <h2 style={{ fontSize: '24px', margin: '0 0 16px', color: '#10233D' }}>Payments</h2>
-                             <div style={{ background: '#FEF3C7', border: '1px solid #FDE68A', color: '#92400E', borderRadius: '10px', padding: '12px 14px', fontSize: '13px', marginBottom: '16px' }}>
-               ⚠ Demo mode: payments are recorded for demonstration only. No real money moves yet. Live M-Pesa payments are coming soon.
-             </div>
+                                            <div style={{ background: '#FEF3C7', border: '1px solid #FDE68A', color: '#92400E', borderRadius: '10px', padding: '12px 14px', fontSize: '13px', marginBottom: '16px' }}>
+                  ⚠ M-Pesa runs in Safaricom sandbox (test mode). Payments here are test transactions until go-live.
+                </div>
                 {myPayments.length === 0 ? (
                   <div style={{ color: '#66758A' }}>No payments made yet.</div>
                 ) : (
